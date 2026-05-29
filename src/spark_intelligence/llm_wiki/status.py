@@ -9,7 +9,7 @@ from typing import Any
 import yaml
 
 from spark_intelligence.config.loader import ConfigManager
-from spark_intelligence.llm_wiki.bootstrap import bootstrap_llm_wiki
+from spark_intelligence.llm_wiki.bootstrap import _resolve_and_validate_output_dir, bootstrap_llm_wiki
 from spark_intelligence.llm_wiki.compile_system import compile_system_wiki
 from spark_intelligence.memory import hybrid_memory_retrieve, inspect_wiki_packet_metadata
 from spark_intelligence.state.db import StateDB
@@ -91,7 +91,7 @@ def build_llm_wiki_status(
     output_dir: str | Path | None = None,
     refresh: bool = False,
 ) -> LlmWikiStatusResult:
-    root = (Path(output_dir) if output_dir else config_manager.paths.home / "wiki").resolve(strict=False)
+    root = _resolve_and_validate_output_dir(output_dir, config_manager, ("wiki",))
     refreshed_files: tuple[str, ...] = ()
     if refresh:
         bootstrap_llm_wiki(config_manager=config_manager, output_dir=root)

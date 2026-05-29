@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from spark_intelligence.config.loader import ConfigManager
+from spark_intelligence.llm_wiki.bootstrap import _resolve_and_validate_output_dir
 
 
 VALID_PROMOTION_STATUSES = {"candidate", "verified"}
@@ -92,7 +93,7 @@ def promote_llm_wiki_improvement(
     invalidation_trigger: str = "",
     overwrite: bool = False,
 ) -> LlmWikiImprovementPromotionResult:
-    root = (Path(output_dir) if output_dir else config_manager.paths.home / "wiki").resolve(strict=False)
+    root = _resolve_and_validate_output_dir(output_dir, config_manager, ("wiki",))
     normalized_title = _compact(title)
     normalized_summary = _compact(summary) or normalized_title
     status = _normalize_status(promotion_status)

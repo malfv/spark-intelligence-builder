@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from spark_intelligence.config.loader import ConfigManager
-from spark_intelligence.llm_wiki.bootstrap import bootstrap_llm_wiki
+from spark_intelligence.llm_wiki.bootstrap import _resolve_and_validate_output_dir, bootstrap_llm_wiki
 from spark_intelligence.llm_wiki.compile_system import compile_system_wiki
 from spark_intelligence.memory import hybrid_memory_retrieve
 from spark_intelligence.state.db import StateDB
@@ -70,7 +70,7 @@ def build_llm_wiki_query(
     refresh: bool = False,
     limit: int = 5,
 ) -> LlmWikiQueryResult:
-    root = (Path(output_dir) if output_dir else config_manager.paths.home / "wiki").resolve(strict=False)
+    root = _resolve_and_validate_output_dir(output_dir, config_manager, ("wiki",))
     normalized_query = " ".join(str(query or "").split())
     refreshed_files: tuple[str, ...] = ()
     if refresh:

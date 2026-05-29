@@ -59,13 +59,37 @@ class _WikiPage:
     body: str
 
 
+def _resolve_and_validate_output_dir(
+    output_dir: str | Path | None,
+    config_manager: ConfigManager,
+    allowed_subdirs: tuple[str, ...] = ("wiki",),
+) -> Path:
+    """Resolve output_dir and validate it's within Spark home boundaries."""
+    if not output_dir:
+        return config_manager.paths.home.resolve()
+    
+    resolved = Path(output_dir).expanduser().resolve()
+    home_resolved = config_manager.paths.home.resolve()
+    
+    # Allow output inside home or specific subdirectories
+    allowed_roots = [home_resolved] + [home_resolved / subdir for subdir in allowed_subdirs]
+    
+    if not any(resolved.is_relative_to(root) or resolved == root for root in allowed_roots):
+        raise ValueError(
+            f"output_dir must be inside Spark home ({config_manager.paths.home}) "
+            f"or its subdirectories: {', '.join(allowed_subdirs)}"
+        )
+    
+    return resolved
+
+
 def bootstrap_llm_wiki(
     *,
     config_manager: ConfigManager,
     output_dir: str | Path | None = None,
     overwrite: bool = False,
 ) -> LlmWikiBootstrapResult:
-    root = (Path(output_dir) if output_dir else config_manager.paths.home / "wiki").resolve(strict=False)
+    root = _resolve_and_validate_output_dir(output_dir, config_manager, ("wiki",))
     generated_at = _utc_timestamp()
     pages = _bootstrap_pages(generated_at=generated_at)
     created: list[str] = []

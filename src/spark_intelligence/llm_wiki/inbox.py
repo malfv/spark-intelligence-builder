@@ -8,6 +8,8 @@ from typing import Any
 
 import yaml
 
+from spark_intelligence.llm_wiki.bootstrap import _resolve_and_validate_output_dir
+
 from spark_intelligence.config.loader import ConfigManager
 
 
@@ -75,7 +77,7 @@ def build_llm_wiki_candidate_inbox(
     status: str = "candidate",
     limit: int = 40,
 ) -> LlmWikiCandidateInboxResult:
-    root = (Path(output_dir) if output_dir else config_manager.paths.home / "wiki").resolve(strict=False)
+    root = _resolve_and_validate_output_dir(output_dir, config_manager, ("wiki",))
     status_filter = _normalize_status(status)
     improvements_dir = root / "improvements"
     warnings: list[str] = []
